@@ -1,4 +1,4 @@
-# matrix3 — MatrixPortal M4 ADS-B Tracker
+# Flyover3 — MatrixPortal M4 ADS-B Tracker
 
 A flyover aircraft tracker for the Adafruit **MatrixPortal M4** driving a
 64×32 RGB HUB75 panel. Two firmware images, one board: the **M4** renders the
@@ -95,8 +95,8 @@ works everywhere below too.
 ### 2. Get the code
 
 ```bash
-git clone https://github.com/dlgreenwald/Flyover.git
-cd Flyover/matrix3
+git clone https://github.com/dlgreenwald/Flyover3.git
+cd Flyover3
 ```
 
 ### 3. Build everything
@@ -240,7 +240,6 @@ back to `flashboth.py` if your flasher resets the port differently.
 ## Repository layout
 
 ```
-matrix3/
 ├── build.sh                 One command: host tests + both firmware builds
 ├── VERSION                  Single source of version truth
 ├── SPEC.md                  Interface specification (the design document)

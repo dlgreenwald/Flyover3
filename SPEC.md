@@ -606,7 +606,7 @@ PlatformIO, two environments sharing `common/tb_link/` (framing, CRC32, packed s
 `version.h`):
 
 ```
-matrix3/
+Flyover3/
   VERSION
   SPEC.md                    this document
   common/version.h           generated pre-build from VERSION
