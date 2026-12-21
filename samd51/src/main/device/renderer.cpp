@@ -39,6 +39,7 @@ uint16_t rgb565(RGB c) {
 }
 
 constexpr RGB kBarColor{168, 168, 168};   // 0xA8A8A8
+constexpr int kScrollGap = 12;            // blank px between marquee loops
 
 // icon-art chars map to palette slots: '.'=slot 0 (background, never
 // drawn), '*'=slot 1, '#'=slot 2, 'A'..'Z'->3.. — the CP render's
@@ -69,7 +70,8 @@ void draw_icon_spec(const IconSpec& spec, int ox, int oy, const RGB* tint) {
     }
 }
 
-void draw_text_at(int x, int y, const std::string& text, RGB color) {
+void draw_text_at(int x, int y, const std::string& text, RGB color,
+                  int clip_x = 0) {
     uint16_t col = rgb565(color);
     for (size_t i = 0; i < text.size(); ++i) {
         // the emulator upper-cases all text first (the font has no
@@ -82,7 +84,7 @@ void draw_text_at(int x, int y, const std::string& text, RGB color) {
             for (int gx = 0; gx < 5; ++gx) {
                 if (rows[gy] & (1 << gx)) {
                     int px = x + (int)i * kCharW + gx;
-                    if (px >= 0 && px < kWidth && y + gy >= 0 &&
+                    if (px >= clip_x && px < kWidth && y + gy >= 0 &&
                         y + gy < kHeight)
                         g_matrix->drawPixel(px, y + gy, col);
                 }
@@ -148,8 +150,7 @@ void Renderer::draw_line(int x0, int y0, int x1, int y1, RGB color) {
     draw_line_at(x0, y0, x1, y1, color);
 }
 
-void Renderer::render(const std::vector<DrawCmd>& cmds, int scroll_index) {
-    (void)scroll_index;
+void Renderer::render(const std::vector<DrawCmd>& cmds) {
     clear_frame();
     for (const DrawCmd& c : cmds) {
         switch (c.kind) {
@@ -159,12 +160,21 @@ void Renderer::render(const std::vector<DrawCmd>& cmds, int scroll_index) {
                                    c.has_tint ? &c.tint : nullptr);
                 break;
             case DrawCmd::Kind::Scroll: {
-                // the emulator's placement: type text top at y=0
-                std::string shown =
-                    pages_.empty()
-                        ? c.text
-                        : pages_[page_index_ % pages_.size()];
-                draw_text_at(kTextX, 0, shown, kFg);
+                // the emulator's placement: type text top at y=0.
+                // A label wider than the text window pixel-scrolls
+                // (the caller advances one px per frame); one that
+                // fits stays put. Both marquee copies are clipped at
+                // the icon slot (kTextX) so they never paint it.
+                int label_w = (int)strlen(c.text) * kCharW;
+                int visible = kWidth - kTextX;
+                if (label_w <= visible) {
+                    draw_text_at(kTextX, 0, c.text, kFg, kTextX);
+                    break;
+                }
+                int loop = label_w + kScrollGap;
+                int px = ((scroll_px_ % loop) + loop) % loop;
+                draw_text_at(kTextX - px, 0, c.text, kFg, kTextX);
+                draw_text_at(kTextX - px + loop, 0, c.text, kFg, kTextX);
                 break;
             }
             case DrawCmd::Kind::Text:
@@ -177,36 +187,39 @@ void Renderer::render(const std::vector<DrawCmd>& cmds, int scroll_index) {
                 break;
         }
     }
+    // the DEBUG_BAR countdown rides every frame (bar() only stores
+    // the fraction; the strip lives at the bottom-right corner)
+    if (show_bar_ && last_bar_frac_ >= 0.0) {
+        int filled = (int)(last_bar_frac_ * 20 + 0.5);
+        if (filled < 0) filled = 0;
+        if (filled > 20) filled = 20;
+        for (int x = 0; x < 20; ++x)
+            g_matrix->drawPixel(44 + x, 31,
+                                x < filled ? rgb565(kBarColor) : 0);
+    }
     g_matrix->show();
+    last_cmds_ = cmds;
 }
 
 void Renderer::set_scroll_text(const std::string& text) {
-    if (scroll_text_ == text && !pages_.empty()) return;
+    if (scroll_text_ == text) return;
     scroll_text_ = text;
-    pages_ = type_pages(text);
-    page_index_ = 0;
-    next_page_at_ = 0.0;
+    scroll_px_ = 0;   // new label: the marquee restarts
 }
 
-bool Renderer::tick(double now_s) {
-    if (now_s < next_page_at_) return false;
-    next_page_at_ = now_s + 5.0;
-    if (pages_.empty()) return false;
-    page_index_ = (page_index_ + 1) % (int)pages_.size();
-    g_matrix->show();   // refresh with the advanced page
-    return true;
+void Renderer::scroll_step() {
+    if (last_cmds_.empty()) return;
+    int label_w = (int)strlen(scroll_text_.c_str()) * kCharW;
+    int visible = kWidth - kTextX;
+    if (label_w <= visible) return;   // fits: nothing to scroll
+    ++scroll_px_;
+    render(last_cmds_);
 }
 
 void Renderer::bar(double frac) {
     if (!show_bar_) return;
-    int filled = (int)(frac * 20 + 0.5);
-    if (filled < 0) filled = 0;
-    if (filled > 20) filled = 20;
-    for (int x = 0; x < 20; ++x) {
-        g_matrix->drawPixel(44 + x, 31,
-                            x < filled ? rgb565(kBarColor) : 0);
-    }
-    g_matrix->show();
+    last_bar_frac_ = frac;   // render() paints the strip every frame
+    if (!last_cmds_.empty()) render(last_cmds_);
 }
 
 void Renderer::stage(const char* code) {

@@ -21,20 +21,25 @@ public:
     bool begin(bool show_bar);
 
     // One frame from the compose draw list. Full redraw, then show().
-    void render(const std::vector<DrawCmd>& cmds, int scroll_index);
+    // The line-1 type marquee renders at the renderer's own scroll
+    // offset (scroll_step advances it; every render — 5s compose cycle,
+    // status page, bar — uses the current offset, so the marquee never
+    // snaps back mid-scroll).
+    void render(const std::vector<DrawCmd>& cmds);
 
-    // The cycling type page: a new type re-packs word frames (page 0
-    // shown now); tick advances one full-width page every 5s.
+    // The line-1 type marquee: a new label restarts the scroll.
     void set_scroll_text(const std::string& text);
-    bool tick(double now_s);
+    // Advance the marquee one pixel and re-render the last frame
+    // (the caller paces this at the animation frame rate).
+    void scroll_step();
 
     // Debug: fill the 20px countdown bar with frac in [0, 1].
     void bar(double frac);
     void set_show_bar(bool on) { show_bar_ = on; }
 
     // matrix3: a TRACK_DATA seq change resets the animation key (§18
-    // dwell rule — the target changed, the pages restart).
-    void reset_pages() { page_index_ = 0; next_page_at_ = 0.0; }
+    // dwell rule — the target changed, the marquee restarts).
+    void reset_scroll() { scroll_px_ = 0; }
 
     // Boot trace: a short stage code on the cleared panel (used by
     // setup + drive_begin; the first live render replaces it).
@@ -48,9 +53,9 @@ private:
 
     bool show_bar_ = false;
     std::string scroll_text_;
-    std::vector<std::string> pages_;
-    int page_index_ = 0;
-    double next_page_at_ = 0.0;
+    int scroll_px_ = 0;
+    double last_bar_frac_ = -1.0;
+    std::vector<DrawCmd> last_cmds_;   // re-rendered by scroll_step()
 };
 
 }  // namespace m2

@@ -656,6 +656,14 @@ static void wifi_maintenance() {
             t.rssi = (int8_t)WiFi.RSSI();
             status_publish(t);
         }
+        // a pre-join fetch attempt labels the state NO_WIFI; once the
+        // join completes that label is stale and would sit on the panel
+        // until the next fetch attempt (up to the pacer interval) —
+        // republish as SEARCHING so the display matches the radio
+        if (t.track_state == TL_ST_NO_WIFI) {
+            t.track_state = TL_ST_SEARCHING;
+            status_publish(t);
+        }
         return;
     }
     Telemetry t = status_read();

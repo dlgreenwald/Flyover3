@@ -164,6 +164,10 @@ static void overlay_from_track(const tl_track_data& td, double now,
     *code = td.http_code;
 }
 
+// the flight-metric slot: compose cycles alt/GSP/… one per 5s frame;
+// reset to the first metric when the tracked target changes (§18)
+static int g_data_slot = 0;
+
 static void render_frame() {
     double now = mono();
 
@@ -200,13 +204,14 @@ static void render_frame() {
         track_to_state(td, g_meta, &g_flight);
         if (td.seq != g_last_seq) {   // the target changed: new
             g_last_seq = td.seq;      // animation key (§18)
-            g_renderer.reset_pages();
+            g_renderer.reset_scroll();
+            g_data_slot = 0;          // start its metrics from the top
         }
         double until;
         int code;
         const char* label;
         overlay_from_track(td, now, &until, &code, &label);
-        compose(&g_flight, 0, now, until, code, label, &g_cmds);
+        compose(&g_flight, g_data_slot, now, until, code, label, &g_cmds);
     } else {
         // no snapshot yet: the reserved empty display
         compose(nullptr, 0, now, 0.0, 0, nullptr, &g_cmds);
@@ -216,7 +221,7 @@ static void render_frame() {
     for (const DrawCmd& c : g_cmds)
         if (c.kind == DrawCmd::Kind::Scroll)
             g_renderer.set_scroll_text(c.text);
-    g_renderer.render(g_cmds, 0);
+    g_renderer.render(g_cmds);
 }
 
 static void status_bar_tick() {
@@ -392,13 +397,13 @@ void loop() {
     if (btn_edge(kPinBtnDown, &g_btn_down)) g_master.request_refresh();
     if (btn_edge(kPinBtnUp, &g_btn_up)) {
         g_status_view = !g_status_view;
-        g_renderer.reset_pages();
+        g_renderer.reset_scroll();
         render_frame();   // the view switches immediately
         return;
     }
 
     // ---- display cadence ----------------------------------------------
-    static double next_frame = 0.0, next_bar = 0.0, next_marquee = 0.0;
+    static double next_frame = 0.0, next_bar = 0.0, next_scroll = 0.0;
     static double next_status_page = 0.0;
     double now = mono();
     if (g_status_view) {
@@ -409,15 +414,17 @@ void loop() {
         }
     } else if (now >= next_frame) {
         render_frame();
+        ++g_data_slot;            // the next frame shows the next metric
         next_frame = now + 5.0;
     }
     if (now >= next_bar) {
         status_bar_tick();
         next_bar = now + 0.3;
     }
-    if (now >= next_marquee) {
-        g_renderer.tick(now);
-        next_marquee = now + 0.3;
+    // the type marquee: one pixel per frame at the animation rate
+    if (now >= next_scroll) {
+        g_renderer.scroll_step();
+        next_scroll = now + 0.04;   // 25 fps
     }
 
     // the UART relay + link sink drain: one small chunk per pass
