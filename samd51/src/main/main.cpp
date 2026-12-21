@@ -212,6 +212,8 @@ static void render_frame() {
         const char* label;
         overlay_from_track(td, now, &until, &code, &label);
         compose(&g_flight, g_data_slot, now, until, code, label, &g_cmds);
+        Log.printf("disp: range=%.1f dist=%.1f slot=%d", g_flight.range,
+                   g_flight.dist, g_data_slot);
     } else {
         // no snapshot yet: the reserved empty display
         compose(nullptr, 0, now, 0.0, 0, nullptr, &g_cmds);

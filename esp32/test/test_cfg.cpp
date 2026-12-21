@@ -51,7 +51,7 @@ void test_all() {
         CHECK_EQ_INT(flags, 0x01);
         CHECK_EQ_INT(out.max_range_nm, 250);
         CHECK_EQ_INT(out.min_interval_s, 30);
-        CHECK_EQ_INT(out.daily_budget, 500);
+        CHECK_EQ_INT(out.daily_budget, 0);   // 0 stays: AUTO (adopt headers)
     }
 
     // 4) poll_s is a request: only lengthened (0 -> floor)

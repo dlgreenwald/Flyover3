@@ -160,10 +160,13 @@ void compose(const FlightState* state, int data_slot, double now,
         Pt end = range_line_point(1.0, range);
         append_line(out, (int)start.x, (int)start.y, (int)end.x, (int)end.y,
                     kSky);
+        // the plane stamps BEFORE the label: at frac == 1 the plane's
+        // icon reaches the label's cells, and painted on top it erased
+        // the range value (paid on hardware 2026-12-21)
+        stamp_plane(out, range_line_point(isnum(frac) ? frac : 0.0, range));
         char buf[24];
         snprintf(buf, sizeof(buf), "%.0f", range);
         append_text(out, buf, range_label_x(range), kRangeLabelY, kRed);
-        stamp_plane(out, range_line_point(isnum(frac) ? frac : 0.0, range));
     }
 }
 

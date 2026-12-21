@@ -138,9 +138,15 @@ void track_to_state(const tl_track_data& td, const TrackMeta& meta,
                    ? (double)td.progress_pct
                    : NaN;
     out->dist = td.dist_nm10 / 10.0;   // distance from home (matrix2 dst)
-    out->range = isnum(meta.base_radius_nm) && meta.base_radius_nm > 0.0
-                     ? meta.base_radius_nm
-                     : NaN;
+    // the query radius the ESP actually used (post-widening) rides in
+    // the record (0 = an older/short record: fall back to settings —
+    // note the fallback can label the query SHORT when widening ran)
+    if (td.query_range_nm10 > 0)
+        out->range = td.query_range_nm10 / 10.0;
+    else
+        out->range = isnum(meta.base_radius_nm) && meta.base_radius_nm > 0.0
+                         ? meta.base_radius_nm
+                         : NaN;
     out->landing = false;  // no rate data crosses the link
     out->on_ground = (td.flags & TL_F_ON_GROUND) != 0;
     out->source[0] = 0;

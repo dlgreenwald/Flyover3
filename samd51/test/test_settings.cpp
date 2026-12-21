@@ -34,7 +34,7 @@ int main() {
         CHECK(s.lat() == 35.651806);
         CHECK(s.radius_nm() == 10);
         CHECK(s.max_radius_nm() == 250.0);
-        CHECK(s.budget() == 500);
+        CHECK(s.budget() == 0);   // unset BUDGET: 0 = AUTO (adopt)
         CHECK(s.min_interval() == 30);
         CHECK(s.debug_bar() == false);
     }
@@ -67,7 +67,7 @@ int main() {
         CHECK(s.lat() == 35.651806);       // out of range -> default
         CHECK(s.lon() == -80.961878);
         CHECK(s.radius_nm() == 10);
-        CHECK(s.budget() == 500);
+        CHECK(s.budget() == 0);   // unset BUDGET: 0 = AUTO (adopt)
         CHECK(s.max_radius_nm() == 250.0);
     }
 
@@ -105,7 +105,7 @@ int main() {
         CHECK(s.lat() == 35.651806);
         CHECK(s.lon() == -80.961878);
         CHECK(s.radius_nm() == 10);
-        CHECK(s.budget() == 500);
+        CHECK(s.budget() == 0);   // unset BUDGET: 0 = AUTO (adopt)
         CHECK(s.min_interval() == 30);
         CHECK(s.debug_bar() == false);
         CHECK(tpl.find("WIFI_SSID") != std::string::npos);

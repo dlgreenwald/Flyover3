@@ -26,10 +26,6 @@ int cfg_validate(const tl_cfg* in, tl_cfg* out, uint8_t* ack_flags) {
         out->min_interval_s = 30;
         adj = true;
     }
-    if (out->daily_budget == 0) {
-        out->daily_budget = 500;
-        adj = true;
-    }
     uint16_t range = out->range_nm;
     uint16_t range0 = range;
     if (range < 1) range = 1;

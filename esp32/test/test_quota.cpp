@@ -44,16 +44,37 @@ void test_all() {
         CHECK_NEAR(q2.delay(30.0), (86400.0 - 1000.0) / 250.0, 1e-6);
     }
 
-    // budget floor: budget < 1 clamps to 1
+    // AUTO budget (cfg daily_budget == 0): pre-headers default 500,
+    // then adopt the server's limit + remaining on every good response
     {
         FakeClock c;
+        c.now = 1000.0;
         Quota q(0, &c);
-        CHECK_EQ_INT(q.budget(), 1);
-        CHECK_NEAR(q.base_interval(), 86400.0, 1e-9);
-        CHECK_EQ_INT(q.remaining(), 1);
-        q.spend();
-        CHECK_EQ_INT(q.remaining(), 0);
+        CHECK_EQ_INT(q.budget(), 500);          // pre-headers default
+        CHECK(q.auto_budget());                 // stays AUTO
+        q.adopt(7200, 7100);                    // keyed feeder tier
+        CHECK_EQ_INT(q.budget(), 7200);
+        CHECK_EQ_INT(q.remaining(), 7100);      // = the header's remaining
+        CHECK(q.auto_budget());                 // still auto: re-adopts
+        q.adopt(500, 499);                      // the server lowered it
+        CHECK_EQ_INT(q.budget(), 500);
+        CHECK_EQ_INT(q.remaining(), 499);
+        // the pacer: adopted remaining ÷ time to UTC midnight dominates
+        CHECK_NEAR(q.delay(30.0), 172.8, 1e-9);  // base 172.8 > per 171.1
     }
+
+    // override budget (cfg BUDGET set): adopt() is ignored, local count
+    {
+        FakeClock c;
+        Quota q(300, &c);
+        CHECK(!q.auto_budget());
+        q.adopt(7200, 7100);
+        CHECK_EQ_INT(q.budget(), 300);          // pinned
+        CHECK_EQ_INT(q.remaining(), 300);
+        q.spend();
+        CHECK_EQ_INT(q.remaining(), 299);       // local accounting
+    }
+
 
     // HTTP Date parsing (RFC 1123)
     double ep = 0;

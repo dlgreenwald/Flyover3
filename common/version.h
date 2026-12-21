@@ -6,4 +6,4 @@
 #define TL_M4_VERSION         "0.1.0"
 #define TL_ESP_VERSION        "0.1.0"
 #define TL_ESP_BUILD_ID_EXPECTED 2026122100u
-#define TL_COMPILE_EPOCH      1797871469u
+#define TL_COMPILE_EPOCH      1797876085u

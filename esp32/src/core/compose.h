@@ -28,6 +28,8 @@ struct ComposeInputs {
     uint16_t poll_next_s = 0;
     uint8_t http_code = 0;                // 0 = last fetch OK
     int8_t rssi = 0;
+    uint16_t query_range_nm10 = 0;        // the radius actually queried
+                                          // (post-widening); 0 unknown
 };
 
 // TRACK_DATA.type: roster `t` when present, else the normalized

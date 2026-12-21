@@ -221,6 +221,11 @@ typedef struct __attribute__((packed)) {
     char     carrier_name[24];
     uint8_t  carrier_src;
     uint8_t  reserved[4];
+    uint16_t query_range_nm10;  /* the radius the ESP actually queried
+                                   (post-widening), x10; 0 = unknown —
+                                   readers of the 160-byte revision
+                                   ignore this (length-tolerant) */
+    uint8_t  reserved2[2];      /* keeps the record 4-aligned */
 } tl_track_data;
 
 /* ---- LOG_GET (0x30) request, 4 bytes ---- */
@@ -290,7 +295,7 @@ static_assert(sizeof(tl_status_req) == 24, "tl_status_req");
 static_assert(sizeof(tl_status_resp) == 60, "tl_status_resp");
 static_assert(sizeof(tl_cfg) == 204, "tl_cfg");
 static_assert(sizeof(tl_cfg_ack) == 8, "tl_cfg_ack");
-static_assert(sizeof(tl_track_data) == 160, "tl_track_data");
+static_assert(sizeof(tl_track_data) == 164, "tl_track_data");
 static_assert(sizeof(tl_log_req) == 4, "tl_log_req");
 static_assert(sizeof(tl_log_hdr) == 8, "tl_log_hdr");
 static_assert(sizeof(tl_log_rec) == 193, "tl_log_rec");

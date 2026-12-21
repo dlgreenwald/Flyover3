@@ -9,11 +9,11 @@
 
 using namespace m3;
 
-// the 160-byte layout (type_label removed, steering 2026-12-20);
-// tolerates the pre-removal 180 B header while matrix3/common lands
-static_assert(sizeof(tl_track_data) == 160 || sizeof(tl_track_data) == 180,
-              "tl_track_data must be the 160-byte record (or 180 B "
-              "until the tb_link removal lands)");
+// the 164-byte layout (query_range_nm10 added 2026-12-21: the M4
+// labels the query range with the radius the ESP actually used,
+// post-widening)
+static_assert(sizeof(tl_track_data) == 164,
+              "tl_track_data must be the 164-byte record");
 
 namespace {
 

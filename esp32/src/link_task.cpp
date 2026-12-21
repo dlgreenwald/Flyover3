@@ -130,9 +130,11 @@ void fill_status(tl_status_resp* s) {
     s->fetch_fail = t.fetch_fail;
     s->quota_rem = t.quota_rem;
     double now = (double)millis() / 1000.0;
-    s->poll_next_s = (uint16_t)(t.next_fetch_mono > now
-                                    ? (t.next_fetch_mono - now)
-                                    : 0.0);
+    // saturate, not truncate: a quota park (remaining <= 2) can wait
+    // >65535 s, and a wrapped value would corrupt the M4's bar timing
+    // and its cycle detection
+    double pn = t.next_fetch_mono > now ? (t.next_fetch_mono - now) : 0.0;
+    s->poll_next_s = (uint16_t)(pn > 65535.0 ? 65535.0 : pn);
     // LOG_LINK off => advertise nothing pending (the M4 will not pull)
     if (fetcher_log_link())
         s->log_pending = (uint16_t)log_ring().pending(last_served_log_seq);

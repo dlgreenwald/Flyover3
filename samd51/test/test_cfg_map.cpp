@@ -23,7 +23,7 @@ int main() {
     CHECK(c.max_range_nm == 250);
     CHECK(c.poll_s == 0);
     CHECK(c.min_interval_s == 30);
-    CHECK(c.daily_budget == 500);
+    CHECK(c.daily_budget == 0);   // unset BUDGET: 0 = AUTO (adopt)
     CHECK(c.alt_min_ft == 0 && c.alt_max_ft == 0);
     CHECK(c.key_len == 0);
     CHECK(c.wifi_ssid_len == 0 && c.wifi_pass_len == 0);

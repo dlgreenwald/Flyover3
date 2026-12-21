@@ -120,13 +120,22 @@ long long epoch_day(double epoch) {
 }  // namespace
 
 Quota::Quota(int budget, IClock* clock)
-    : budget_(budget < 1 ? 1 : budget), clock_(clock),
+    : budget_(budget < 1 ? 500 : budget), auto_(budget < 1), clock_(clock),
       day_(clock ? epoch_day(clock->epoch()) : 0), used_(0) {}
+
+void Quota::adopt(int limit, int remaining) {
+    if (!auto_) return;                 // config override pins the count
+    if (limit < 1) return;
+    budget_ = limit;
+    used_ = limit - remaining;
+    if (used_ < 0) used_ = 0;
+}
 
 int Quota::remaining() {
     long long rem = budget_ - used_;
     return rem < 0 ? 0 : (int)rem;
 }
+
 
 void Quota::spend() {
     ++used_;

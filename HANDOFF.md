@@ -38,9 +38,11 @@ Verified on the bench device (both chips flashed via this repo's own flow):
 - `wifi_state` enum: 1 (associating) is never published (only 0/2).
 - Pick lines can truncate under the relay's per-pass byte budget.
 - flashboth's verify window may print "no banner yet" before the link re-arms.
+- TLS is `setInsecure()` — **accepted risk** (user decision 2026-12-21, SPEC
+  §17): no CA pinning, same posture as matrix/ and matrix2. Swap to a pinned
+  CA only if the threat model changes.
 - `M4Fw`/`EspFw` agent reports (transcripts in history://) list deferred bring-up
-  checks: READY timing, `setHandshakeTimeout` presence, TLS posture
-  (`setInsecure()` — swap to a pinned CA if wanted).
+  checks: READY timing, `setHandshakeTimeout` presence.
 
 ## Soak accounting convention (user rule)
 

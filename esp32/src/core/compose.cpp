@@ -67,6 +67,7 @@ void compose_track(const ComposeInputs& in, tl_track_data* out) {
     out->poll_next_s = in.poll_next_s;
     out->http_code = in.http_code;
     out->rssi = in.rssi;
+    out->query_range_nm10 = in.query_range_nm10;
 
     const Aircraft* ac = in.ac;
     if (!ac) {

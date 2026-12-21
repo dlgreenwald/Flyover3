@@ -8,6 +8,7 @@
 
 #include <cmath>
 #include <cstring>
+#include <cstdlib>
 
 #include "Arduino.h"
 #include "freertos/FreeRTOS.h"
@@ -360,9 +361,21 @@ static FetchOutcome do_fetch(double radius) {
         return o;
     }
 
-    // a good response: quota headers for telemetry
+    // a good response: quota headers — AUTO mode adopts the server's
+    // window budget + remaining (the config BUDGET, when set, pins the
+    // local count instead)
     ++g_fetch_ok;
     g_last_fail_http = 0;
+    if (g_quota->auto_budget()) {
+        std::string lim, rem;
+        if (g_roster->header("x-ratelimit-limit", &lim) &&
+            g_roster->header("x-ratelimit-remaining", &rem)) {
+            // limit arrives as "500, 500;w=86400" — leading int wins
+            int L = (int)strtoul(lim.c_str(), nullptr, 10);
+            int R = (int)strtoul(rem.c_str(), nullptr, 10);
+            if (L > 0 && R >= 0) g_quota->adopt(L, R);
+        }
+    }
 
     // circling watch: accrue dwell / ban loiterers BEFORE the pick
     double now = g_clock->mono();
@@ -398,6 +411,10 @@ static void compose_and_publish(uint8_t st, const Aircraft* ac,
     in.quota_rem = (uint16_t)g_quota->remaining();
     in.poll_next_s = 0;
     in.http_code = (uint8_t)g_last_fail_http;
+    in.query_range_nm10 =
+        (uint16_t)(isnum(g_cur_radius) && g_cur_radius > 0.0
+                       ? g_cur_radius * 10.0 + 0.5
+                       : 0);
     Telemetry t = status_read();
     in.rssi = t.rssi;
     tl_track_data rec;
@@ -484,13 +501,16 @@ static bool run_pick_and_publish(double radius,
     uint8_t st = route.valid ? TL_ST_TRACKING : TL_ST_NO_ROUTE;
     if (target->flight[0]) g_last_target_ac = *target;
     compose_and_publish(st, target, route.valid ? &route : nullptr);
-    ESP_LOGI(TAG, "[pub] %s %s %s %s>%s alt=%d route=%s",
+    ESP_LOGI(TAG, "[pub] %s %s %s %s>%s alt=%d route=%s qr=%d",
              target->hex, target->flight,
              target->type[0] ? target->type : "?",
              route.valid ? route.origin.icao : "-",
              route.valid ? route.destination.icao : "-",
              isnum(target->alt) ? (int)target->alt : -32768,
-             route.valid ? route.source : "-");
+             route.valid ? route.source : "-",
+             (int)(isnum(g_cur_radius) && g_cur_radius > 0.0
+                       ? g_cur_radius * 10.0 + 0.5
+                       : 0));
     return true;
 }
 

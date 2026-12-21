@@ -22,7 +22,8 @@ inline constexpr double kLat = 35.651806;
 inline constexpr double kLon = -80.961878;
 inline constexpr double kRadiusNm = 10;
 inline constexpr double kMaxRadiusNm = 250.0;
-inline constexpr int kBudget = 500;
+inline constexpr int kBudget = 0;  // 0 = AUTO: adopt the API's
+                                   // x-ratelimit-limit as the budget
 inline constexpr double kMinInterval = 30;
 inline constexpr const char* kCountry = "US";
 inline constexpr bool kDebugBar = false;

@@ -14,7 +14,7 @@ v1 fields may be added freely. Once either image is flashed to hardware, version
 | D1 | Full working tracker: link + ESP API logic + M4 display, one pass. |
 | D2 | Bare Arduino/PlatformIO on both chips. CircuitPython abandoned on the M4. |
 | D3 | Settings live on the 2 MB QSPI flash exposed as a USB MSC drive (matrix2 pattern), **not** internal flash. M4 reads `settings.json` at boot and re-reads it every 15 s; changed values push `CFG_SET`. |
-| D4 | `daily_budget` comes from the settings file (`BUDGET`), default 500 (anon tier). |
+| D4 | `BUDGET` in the settings file is an **override**. Unset (or 0) ⇒ `daily_budget=0` = **AUTO**: the pacer adopts the server's `x-ratelimit-limit` as the budget and paces on the header's `x-ratelimit-remaining` ÷ time-to-UTC-midnight (the header semantics verified live: `limit` arrives as `"500, 500;w=86400"`, leading int = the window budget). Until the first headers land, AUTO runs on the 500/day default. Note: the seeded settings.json carries `BUDGET: 500` explicitly — delete the key to enable AUTO. |
 | D5 | API key optional. Present → `x-api-key` header; absent → anonymous. Key never echoed back. |
 | D6 | Flashing: the **running M4 app** bridges USB↔Serial2 when it sees the ESP ROM loader SYNC frame — no separate firmware, no reflash dance. `flashboth.py` = one command. Standalone passthrough build is a board-recovery fallback only. |
 | D7 | Buttons: DOWN = `TRACK_REFRESH` (force re-fetch), UP = cycle track view → status page. |
@@ -94,7 +94,7 @@ Bad/out-of-range values ignore that key and keep the default. Keys:
 | `API_KEY` | adsb.lol key, optional | ESP via `CFG_SET` |
 | `LAT` / `LON` | observer position, decimal degrees | ESP via `CFG_SET` (×1e5) |
 | `RADIUS_NM` / `MAX_RADIUS_NM` | base search radius / widening ceiling | ESP via `CFG_SET` |
-| `BUDGET` | daily request budget, default 500 | ESP via `CFG_SET` |
+| `BUDGET` | daily request budget; **unset/0 = AUTO** (adopt the server's `x-ratelimit-limit`) | ESP via `CFG_SET` |
 | `MIN_INTERVAL` | pacing floor (s), default 30 | ESP via `CFG_SET` |
 | `COUNTRY` | observer ISO country (intl bonus) | ESP via `CFG_SET` |
 | `DEBUG_BAR` | "1"/"true"/"yes" = 20 px countdown bar | M4 only, live |
@@ -325,7 +325,7 @@ Rules:
 - `poll_s` is a request. The ESP clamps it to `max(poll_s, min_interval_s)` and sets
   `adjusted` if it changed anything. Quota pacing may lengthen it further (§12).
 
-### 8.4 `TRACK_GET` (0x20) → `TRACK_DATA` (0xA0) — 160 bytes [amended]
+### 8.4 `TRACK_GET` (0x20) → `TRACK_DATA` (0xA0) — 164 bytes [amended]
 
 | Off | Type | Field |
 |---|---|---|
@@ -363,6 +363,8 @@ Rules:
 | 131 | char[24] | `carrier_name` |
 | 155 | u8 | `carrier_src` |
 | 156 | u8[4] | reserved, zero |
+| 160 | u16 | `query_range_nm10` — the radius the ESP actually queried (post-widening), ×10; **0 = unknown** [added] |
+| 162 | u8[2] | reserved, zero |
 
 **`flags` bits:** `ON_GROUND`, `EMERGENCY`, `ROUTE_KNOWN`, `ROUTE_PLAUSIBLE`, `HAS_TYPE`,
 `HAS_REG`, `FROM_CACHE`, `HAS_CARRIER`.
@@ -396,11 +398,17 @@ Rules:
 - `type` [amended]: filled by the ESP from roster `t`, else the normalized 2–4 char
   alphanumeric `desc`, else empty (`HAS_TYPE` iff non-empty). The M4 resolves the display
   label (§18); the ESP never calls hexdb for types.
+- `query_range_nm10` [added]: makes the widening visible to the M4 — the range
+  screen labels the radius the ESP actually queried, and the plane's progress
+  fraction uses it, so the plane can no longer park on the label for any
+  target inside the widened radius. `0` (or a shorter record) ⇒ the M4 falls
+  back to its settings `RADIUS_NM` (which under-labels widened queries).
 
 **Compatibility note.** Offsets 0–123 are identical to the 128-byte revision; 0–159 to the
 160-byte revision. A shorter reader stops at its own end and treats the later fields as
-absent (a 128-byte reader clears `HAS_CARRIER`). `CAP_CARRIER` (§9) advertises the extended
-record.
+absent (a 128-byte reader clears `HAS_CARRIER`); readers of the 160-byte revision get
+`query_range_nm10 = 0` and fall back to their own settings. `CAP_CARRIER` (§9) advertises
+the extended record.
 
 ### 8.5 `LOG_GET` (0x30) → `LOG_DATA` (0xB0)
 

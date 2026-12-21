@@ -24,12 +24,19 @@ void set_epoch_setter(std::function<void(double)> fn);
 // the weekday name and seconds go unvalidated.
 bool parse_http_date(const std::string& hdr, double* epoch_out);
 
-// Metering mirrors the POC's Pacer: adsb.lol's free tier is
-// epoch-aligned per-IP (500/day default). The fetcher persists
-// day+used in NVS across reboots.
+// Metering mirrors the POC's Pacer. budget == 0 means AUTO: the
+// budget (and remaining) adopt the server's x-ratelimit-limit /
+// x-ratelimit-remaining headers on every good response — the config
+// BUDGET key, when set, is an override and pins the local count.
+// Until the first headers land, auto runs on the 500/day default.
+// The fetcher persists day+used in NVS across reboots.
 class Quota {
 public:
     Quota(int budget, IClock* clock);
+
+    // AUTO mode: adopt the server's window budget + remaining.
+    // ignored in override mode (budget >= 1).
+    void adopt(int limit, int remaining);
 
     int remaining();
     void spend();
@@ -43,11 +50,13 @@ public:
     long day() const { return day_; }
     long used() const { return used_; }
     void set_used(long used) { used_ = used; }   // NVS restore
-    void set_budget(int b) { budget_ = b < 1 ? 1 : b; }
+    void set_budget(int b) { budget_ = b; }      // 0 = AUTO
+    bool auto_budget() const { return auto_; }
     void set_day(long day) { day_ = day; }
 
 private:
     int budget_;
+    bool auto_ = false;   // cfg daily_budget == 0: adopt the headers
     IClock* clock_;
     long day_;
     long used_;
