@@ -122,15 +122,24 @@ void uart_poll() {
     while (n < kUartChunk && Serial2.available() > 0) {
         chunk[n++] = (uint8_t)Serial2.read();
     }
+    bool dropping = false;   // a budget-cut line: skip to the next '\n'
     for (int i = 0; i < n; ++i) {
         char c = (char)chunk[i];
         if (c == '\n') {
-            if (g_line_n) uart_emit();
-            g_line_n = 0;
+            if (dropping) {
+                dropping = false;   // the cut line ends here: discard it
+                g_line_n = 0;
+            } else if (g_line_n) {
+                uart_emit();
+                g_line_n = 0;
+            }
             if (g_budget <= 0) return;  // drop the rest of the chunk
             continue;
         }
         if (c == '\r') continue;
+        // the budget ran out mid-line: drop to the next newline rather
+        // than splice the next record's bytes onto the truncated one
+        if (g_budget <= 0) { dropping = true; continue; }
         if (g_line_n + 1 >= sizeof(g_line)) {
             uart_emit();  // overlong line: emit what assembled
             g_line_n = 0;

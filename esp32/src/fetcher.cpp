@@ -424,19 +424,23 @@ static void compose_and_publish(uint8_t st, const Aircraft* ac,
 
 // The cycle picks the target, walks its route, composes and publishes.
 // Returns false when the sky was empty (widening decides what's next).
-// Last-known identity for the tracked target: adsb.lol drops the
-// flight/t/desc fields between updates (paid on hardware 2026-12-21 —
-// the display blanked callsign+type while the cached route survived).
-static Aircraft g_last_target_ac;
+// Last-known identity FIELDS for the tracked target: adsb.lol drops
+// the flight/t/desc fields between updates (paid on hardware
+// 2026-12-21 — the display blanked callsign+type while the cached
+// route survived). Per-field memos: a thin record must never erase a
+// previously known value (a4fb81 published two typeless cycles).
+static char g_memo_flight[13], g_memo_type[13], g_memo_desc[49],
+    g_memo_reg[17];
+
+static void memo_keep(char* dst, size_t cap, const char* src) {
+    if (!dst[0] && src[0]) snprintf(dst, cap, "%s", src);
+}
 
 static void carry_forward_identity(Aircraft* ac) {
-    auto keep = [](char* dst, size_t cap, const char* prev) {
-        if (!dst[0] && prev[0]) snprintf(dst, cap, "%s", prev);
-    };
-    keep(ac->flight, sizeof(ac->flight), g_last_target_ac.flight);
-    keep(ac->type, sizeof(ac->type), g_last_target_ac.type);
-    keep(ac->desc, sizeof(ac->desc), g_last_target_ac.desc);
-    keep(ac->reg, sizeof(ac->reg), g_last_target_ac.reg);
+    memo_keep(ac->flight, sizeof(ac->flight), g_memo_flight);
+    memo_keep(ac->type, sizeof(ac->type), g_memo_type);
+    memo_keep(ac->desc, sizeof(ac->desc), g_memo_desc);
+    memo_keep(ac->reg, sizeof(ac->reg), g_memo_reg);
 }
 
 static bool run_pick_and_publish(double radius,
@@ -499,7 +503,11 @@ static bool run_pick_and_publish(double radius,
 
     // 4) compose + publish (+ per-publish human summary line)
     uint8_t st = route.valid ? TL_ST_TRACKING : TL_ST_NO_ROUTE;
-    if (target->flight[0]) g_last_target_ac = *target;
+    // per-field memo: only a PRESENT value updates its memo
+    memo_keep(g_memo_flight, sizeof(g_memo_flight), target->flight);
+    memo_keep(g_memo_type, sizeof(g_memo_type), target->type);
+    memo_keep(g_memo_desc, sizeof(g_memo_desc), target->desc);
+    memo_keep(g_memo_reg, sizeof(g_memo_reg), target->reg);
     compose_and_publish(st, target, route.valid ? &route : nullptr);
     ESP_LOGI(TAG, "[pub] %s %s %s %s>%s alt=%d route=%s qr=%d",
              target->hex, target->flight,
@@ -653,8 +661,9 @@ static void apply_cfg(const CfgReq& req) {
         g_wifi_rejoin = creds_changed;
         g_immediate_fetch = true;
         g_next_fetch_mono = 0;   // due now (the pipeline gate decides)
-        ESP_LOGI(TAG, "cfg applied crc=%08lx flags=%02x", (unsigned long)req.crc,
-                 req.ack_flags);
+        ESP_LOGI(TAG, "cfg applied crc=%08lx flags=%02x budget=%u range=%u",
+                 (unsigned long)req.crc, req.ack_flags,
+                 (unsigned)g_cfg.daily_budget, (unsigned)g_cfg.range_nm);
     }
     CfgResult r{req.crc, status};
     xQueueSend(g_cfg_result_q, &r, 0);

@@ -51,9 +51,17 @@ int32_t msc_read_cb(uint32_t lba, void* buffer, uint32_t bufsize) {
 
 int32_t msc_write_cb(uint32_t lba, uint8_t* buffer, uint32_t bufsize) {
     g_msc_writes += bufsize / 512;
-    return g_flash.writeBlocks(lba, (uint8_t*)buffer, bufsize / kSectorSize)
-               ? (int32_t)bufsize
-               : -1;
+    int32_t r = g_flash.writeBlocks(lba, (uint8_t*)buffer, bufsize / kSectorSize)
+                    ? (int32_t)bufsize
+                    : -1;
+    // the device's SdFat caches FAT/dir sectors: without this, host
+    // writes (settings.json edits!) stay invisible to the 15 s poll
+    // until some later flush (paid on hardware 2026-12-21 — a BUDGET
+    // edit never applied because the poll hashed the stale cache).
+    // (Adafruit_SPIFlash's own sector cache needs no clear: its write()
+    // path updates the cached sector with the host's data.)
+    g_fs.cacheClear();
+    return r;
 }
 
 void msc_flush_cb(void) {
@@ -97,7 +105,6 @@ bool read_file(const char* path, size_t* len) {
     *len = (size_t)got;
     return true;
 }
-
 void seed_dir(const char* path) {
     if (g_fs.exists(path)) return;
     if (!g_fs.mkdir(path)) {
@@ -606,6 +613,10 @@ int drive_settings_poll(std::string* err) {
         return -1;
     }
     const uint32_t h = content_hash(g_read_buf, len);
+    // TEMP instrument: the poll's view of the file, every cycle
+    Log.printf("settings poll: len=%u hash=%08lx%s\n", (unsigned)len,
+               (unsigned)h, (g_hash_valid && h == g_hash) ? " (same)"
+                                                          : " (changed)");
     if (g_hash_valid && h == g_hash) return 0;
     g_hash = h;
 

@@ -117,7 +117,12 @@ void track_to_state(const tl_track_data& td, const TrackMeta& meta,
     set_str(out->hex, sizeof(out->hex), hexbuf);
 
     // the label tiers (drive → table → raw designator)
-    set_str(out->type, sizeof(out->type), track_type_label(td));
+    // no type at all (the feed supplied neither t nor desc): display
+    // the tail number rather than a blank line (user rule 2026-12-21)
+    std::string type_label = track_type_label(td);
+    if (type_label.empty())
+        type_label = upper(strip(field(td.reg, sizeof(td.reg))));
+    set_str(out->type, sizeof(out->type), type_label);
 
     // military branch: the recognition tables ride the reg + type code
     std::string tcode = upper(field(td.type, sizeof(td.type)));

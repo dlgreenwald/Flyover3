@@ -325,6 +325,9 @@ void loop() {
         tlm::build_cfg(drive_settings(), &c);
         g_master.set_cfg(c);
         g_meta.base_radius_nm = drive_settings().radius_nm();
+        Log.printf("settings: cfg push (budget=%u range=%u max=%u)",
+                   (unsigned)c.daily_budget, (unsigned)c.range_nm,
+                   (unsigned)c.max_range_nm);
     }
     if (sc & 2) g_renderer.set_show_bar(drive_settings().debug_bar());
 
