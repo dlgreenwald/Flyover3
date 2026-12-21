@@ -1,0 +1,7 @@
+.pio/
+.pioenvs/
+.vscode/
+*.pyc
+__pycache__/
+merged.bin
+burnin.log

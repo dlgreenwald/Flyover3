@@ -1,0 +1,3 @@
+# generated pre-build copies (scripts/prebuild.py)
+src/_gen/
+.pio/
