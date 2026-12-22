@@ -202,6 +202,12 @@ static void render_frame() {
     } else if (g_master.has_track()) {
         tl_track_data td;
         memcpy(&td, &g_master.track(), sizeof(td));
+        // trust boundary: the marquee renders these strings verbatim;
+        // blank anything that is not display text (paid on hardware
+        // 2026-12-21 — stale log text reached td.type)
+        char srep[160];
+        if (sanitize_track(&td, srep, sizeof(srep)))
+            Log.printf("track: dirty fields:%s\n", srep);
         track_to_state(td, g_meta, &g_flight);
         if (td.seq != g_last_seq) {   // the target changed: new
             g_last_seq = td.seq;      // animation key (§18)
@@ -213,7 +219,7 @@ static void render_frame() {
         const char* label;
         overlay_from_track(td, now, &until, &code, &label);
         compose(&g_flight, g_data_slot, now, until, code, label, &g_cmds);
-        Log.printf("disp: range=%.1f dist=%.1f slot=%d", g_flight.range,
+        Log.printf("disp: range=%.1f dist=%.1f slot=%d\n", g_flight.range,
                    g_flight.dist, g_data_slot);
     } else {
         // no snapshot yet: the reserved empty display
@@ -390,7 +396,7 @@ void loop() {
             int g = (int)g_master.gate();
             int t = (int)stt.track_state;
             Log.printf("hb t=%lus esp=%s wifi=%d state=%s q=%d pn=%d "
-                       "fetch=%d/%d http=%d rssi=%d",
+                       "fetch=%d/%d http=%d rssi=%d\n",
                        (unsigned long)(millis() / 1000),
                        (g >= 0 && g <= 4) ? kGate[g] : "?",
                        (int)stt.wifi_state,

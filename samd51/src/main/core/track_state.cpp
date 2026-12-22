@@ -6,6 +6,7 @@
 // mean unknown.
 #include "track_state.h"
 
+#include <cstddef>
 #include <cstdio>
 #include <cstring>
 
@@ -20,6 +21,77 @@ static std::string field(const char* p, size_t n) {
     size_t len = 0;
     while (len < n && p[len] != 0) ++len;
     return strip(std::string(p, len));
+}
+
+// Blank any tl_track_data string field that is not clean display text:
+// printable ASCII only, NUL-terminated inside its cap. Returns true
+// when something was blanked; `report` (when non-null) receives the
+// field names plus a hex dump of the first offending field's bytes so
+// the poison stays diagnosable in the burn-in log. Paid on hardware
+// 2026-12-21: stale Arduino log text reached td.type through the ESP's
+// compose path and the marquee rendered it.
+bool sanitize_track(tl_track_data* td, char* report, size_t cap) {
+    static const struct Field {
+        const char* name;
+        size_t off;
+        size_t n;
+    } kFields[] = {
+        {"callsign", offsetof(tl_track_data, callsign), sizeof(td->callsign)},
+        {"reg", offsetof(tl_track_data, reg), sizeof(td->reg)},
+        {"type", offsetof(tl_track_data, type), sizeof(td->type)},
+        {"orig_icao", offsetof(tl_track_data, orig_icao),
+         sizeof(td->orig_icao)},
+        {"orig_iata", offsetof(tl_track_data, orig_iata),
+         sizeof(td->orig_iata)},
+        {"dest_icao", offsetof(tl_track_data, dest_icao),
+         sizeof(td->dest_icao)},
+        {"dest_iata", offsetof(tl_track_data, dest_iata),
+         sizeof(td->dest_iata)},
+        {"orig_name", offsetof(tl_track_data, orig_name),
+         sizeof(td->orig_name)},
+        {"dest_name", offsetof(tl_track_data, dest_name),
+         sizeof(td->dest_name)},
+        {"carrier_icao", offsetof(tl_track_data, carrier_icao),
+         sizeof(td->carrier_icao)},
+        {"carrier_iata", offsetof(tl_track_data, carrier_iata),
+         sizeof(td->carrier_iata)},
+        {"carrier_name", offsetof(tl_track_data, carrier_name),
+         sizeof(td->carrier_name)},
+    };
+    if (!td || !report || cap == 0) return false;
+    report[0] = 0;
+    size_t ro = 0;
+    bool dirty = false;
+    for (const Field& f : kFields) {
+        char* p = reinterpret_cast<char*>(td) + f.off;
+        size_t len = 0;
+        bool bad = false;
+        while (len < f.n && p[len] != 0) {
+            if (p[len] < 0x20 || p[len] > 0x7E) {
+                bad = true;
+                break;
+            }
+            ++len;
+        }
+        if (!bad && len == f.n) bad = true;   // NUL never appeared
+        if (!bad) continue;
+        dirty = true;
+        // hex of the first dirty field's bytes (up to 16) for the log
+        if (ro == 0 && cap > 24) {
+            size_t hn = f.n < 16 ? f.n : 16;
+            ro = (size_t)snprintf(report, cap, " hex=");
+            for (size_t i = 0; i < hn && ro + 3 < cap; ++i)
+                ro += (size_t)snprintf(report + ro, cap - ro, "%02x",
+                                       (unsigned char)p[i]);
+        }
+        // blank: sentinels re-derive from empties on the next publish
+        memset(p, 0, f.n);
+        if (ro + strlen(f.name) + 2 < cap) {
+            if (ro) report[ro++] = ' ';
+            ro += (size_t)snprintf(report + ro, cap - ro, "%s", f.name);
+        }
+    }
+    return dirty;
 }
 
 // 3-letter airport label: IATA when exactly 3, else truncated ICAO

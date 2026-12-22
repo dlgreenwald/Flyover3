@@ -27,6 +27,11 @@ struct TrackMeta {
 void track_to_state(const tl_track_data& td, const TrackMeta& meta,
                     FlightState* out);
 
+// Blank non-display-text string fields (see track_state.cpp). True
+// when something was blanked; `report` carries the field names + hex
+// of the first offender.
+bool sanitize_track(tl_track_data* td, char* report, size_t cap);
+
 // The operator code for the icon slot: carrier_icao when
 // HAS_CARRIER, else the 3-letter alphabetic callsign head (§18).
 std::string track_operator_code(const tl_track_data& td);

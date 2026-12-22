@@ -15,7 +15,7 @@ int main(void) {
     CHECK(sizeof(tl_status_resp) == 60);
     CHECK(sizeof(tl_cfg) == 204);
     CHECK(sizeof(tl_cfg_ack) == 8);
-    CHECK(sizeof(tl_track_data) == 160);
+    CHECK(sizeof(tl_track_data) == 164);  /* query_range_nm10 + reserved2 */
     CHECK(sizeof(tl_log_req) == 4);
     CHECK(sizeof(tl_log_hdr) == 8);
     CHECK(sizeof(tl_log_rec) == 193);

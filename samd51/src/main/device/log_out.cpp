@@ -102,10 +102,14 @@ void uart_emit() {
     // known-noise drop: the arduino core logs EBADF on every
     // Connection: close (its teardown sets a socket option on fd 0,
     // which is already closed). The fetch layer classifies failures
-    // itself; this line carries no signal. (The compile-time
-    // CORE_DEBUG_LEVEL gate makes esp_log_level_set unable to
-    // suppress the WiFiClient tag.)
-    if (on > 40 && strstr(out, "setSocketOption(): fail on 0")) return;
+    // itself; this line carries no signal. Two shapes: the ARDUHAL-era
+    // text and the IDF-path text (USE_ESP_IDF_LOG tags the untagged
+    // core TUs "ARDUINO" and drops the function prefix). (The
+    // compile-time CORE_DEBUG_LEVEL gate makes esp_log_level_set
+    // unable to suppress the WiFiClient tag.)
+    if (on > 40 && (strstr(out, "setSocketOption(): fail on 0") ||
+                    strstr(out, "fail on 0, errno")))
+        return;
     cdc_write(out, (int)on);
 }
 
