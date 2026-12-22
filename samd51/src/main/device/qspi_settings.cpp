@@ -241,9 +241,9 @@ bool icon_provider(const std::string& code, IconBuf* out) {
     if (54 + n_pal * 4 > len) return false;
     for (size_t i = 0; i < n_pal; ++i) {
         const uint8_t* q = b + 54 + 4 * i;
-        out->palette[i].r = q[2];
-        out->palette[i].g = q[1];
-        out->palette[i].b = q[0];
+        out->spec.palette[i].r = q[2];
+        out->spec.palette[i].g = q[1];
+        out->spec.palette[i].b = q[0];
     }
 
     // rows: bottom-up, palette index per pixel (0 = the background);
@@ -440,6 +440,16 @@ int drive_fs_step() {
                           g_mount_fails);
         }
         g_mount_fails = 0;
+        // The curation providers go live with the mount, not with the
+        // populate stages: a pre-populated drive has /.populated (or
+        // stage markers) and skips the stages forever — installing in
+        // the stage-done branches left them unset on every later boot,
+        // so the drive's icons/types/nicknames were never consulted.
+        // The per-lookup reads are fail-safe: a missing file answers
+        // false and the compiled-in tables render.
+        set_type_label_provider(type_label_provider);
+        set_nickname_provider(nickname_provider);
+        set_icon_provider(icon_provider);
         // the /.populated marker (written LAST at seed time) is the
         // re-seed gate (SPEC §2): present = the whole shipped set is
         // on the drive, every stage skips forever
@@ -500,11 +510,6 @@ int drive_fs_step() {
             write_file("/.pop_types", "matrix3", 7);
             Log.println("populated drive: types done (incremental)");
             g_pop_types = true;
-            // the drive's per-lookup label/nickname reads go live with
-            // their stage (fail-safe: any read failure answers false
-            // and the compiled-in tables render)
-            set_type_label_provider(type_label_provider);
-            set_nickname_provider(nickname_provider);
         }
     }
     if (!g_pop_icons) {
@@ -533,9 +538,6 @@ int drive_fs_step() {
             write_file("/.pop_icons", "matrix3", 7);
             Log.println("populated drive: icons done (incremental)");
             g_pop_icons = true;
-            // the icon provider goes live with its stage: the drive's
-            // BMPs now serve the per-lookup lookups
-            set_icon_provider(icon_provider);
             // the shipped set is complete: /.populated LAST (§2) so a
             // power cut mid-populate re-runs the stages idempotently
             write_file("/.populated", "matrix3", 7);

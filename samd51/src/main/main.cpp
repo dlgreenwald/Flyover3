@@ -17,6 +17,7 @@
 #include "core/common.h"
 #include "core/compose.h"
 #include "core/gate.h"
+#include "core/icons.h"
 #include "core/link_master.h"
 #include "core/status_page.h"
 #include "core/track_state.h"
@@ -279,6 +280,7 @@ void setup() {
     }
     g_renderer.stage("S1");
     tlm::log_out_begin();            // Serial2 115200 (relay + loader)
+    set_icon_trace([](const char* msg) { Log.printf("%s\n", msg); });
     g_link.begin();
 
     pinMode(kPinBtnUp, INPUT_PULLUP);

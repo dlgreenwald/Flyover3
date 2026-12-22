@@ -40,12 +40,16 @@ const IconSpec* airline_icon(const std::string& code);
 // "WxH:hex,hex,...:row;row;row" with '.' = palette[0].
 constexpr int kIconBufCap = 16 * 16;
 struct IconBuf {
-    IconSpec spec;
+    IconSpec spec;      // palette lives here — the renderer reads spec
     char rows[kIconBufCap];
-    RGB palette[kIconPaletteMax];
 };
 using IconProvider = bool (*)(const std::string& code, IconBuf* out);
 void set_icon_provider(IconProvider fn);
+
+// Trace hook: "ICON <code> <tier>" per resolution, one per compose
+// pass. Device installs it (Log/CDC); unset = silent (host tests).
+using IconTrace = void (*)(const char* msg);
+void set_icon_trace(IconTrace fn);
 
 // the generated favicon table (src/generated/icon_specs.h)
 const IconSpec* generated_icon(const std::string& code);

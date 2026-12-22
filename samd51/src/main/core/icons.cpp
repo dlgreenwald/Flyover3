@@ -10,6 +10,8 @@
 // hand-drawn art.
 #include "icons.h"
 
+#include <cstdio>
+
 #include "../generated/tables.h"
 
 namespace m2 {
@@ -79,6 +81,7 @@ const IconSpec* generated_icon(const std::string& code) {
 // provider call — the renderer consumes the spec in the same pass).
 namespace {
 IconBuf g_icon_buf;
+IconTrace g_icon_trace = nullptr;
 bool provided(const std::string& code, const IconSpec** out) {
     if (!g_provider) return false;
     if (g_provider(code, &g_icon_buf)) {
@@ -89,41 +92,30 @@ bool provided(const std::string& code, const IconSpec** out) {
 }
 }  // namespace
 
+// "ICON <code> <- drive|<- table|<- builtin|MISSING" per compose pass
+// (once per resolution, not per tier attempt)
+static void trace(const char* tier, const std::string& code) {
+    if (!g_icon_trace) return;
+    char buf[24];
+    snprintf(buf, sizeof(buf), "ICON %s %s", code.c_str(), tier);
+    g_icon_trace(buf);
+}
+
 const IconSpec* airline_icon(const std::string& code) {
     std::string c = upper(strip(code));
-    std::string mainline = subcontractor_mainline(c);
-    if (!mainline.empty()) {  // GoJet wears Delta's widget
-        const IconSpec* icon = nullptr;
-        if (provided(mainline, &icon)) {
-            printf("ICON %s <- drive\n", mainline.c_str());
-            return icon;
-        }
-        icon = generated_icon(mainline);
-        if (icon) {
-            printf("ICON %s <- table\n", mainline.c_str());
-            return icon;
-        }
-        icon = builtin_by_code(mainline);
-        if (icon) {
-            printf("ICON %s <- builtin\n", mainline.c_str());
-            return icon;
-        }
-        printf("ICON %s MISSING\n", mainline.c_str());
-        return nullptr;
-    }
     const IconSpec* icon = nullptr;
-    if (provided(c, &icon)) {
-        printf("ICON %s <- drive\n", c.c_str());
-        return icon;
-    }
-    if ((icon = generated_icon(c))) {
-        printf("ICON %s <- table\n", c.c_str());
-        return icon;
-    }
-    printf("ICON %s MISSING\n", c.c_str());
-    return builtin_by_code(c);
+    const char* tier = "MISSING";
+    std::string mainline = subcontractor_mainline(c);
+    if (!mainline.empty()) c = mainline;  // GoJet wears Delta's widget
+    if (provided(c, &icon)) tier = "<- drive";
+    else if ((icon = generated_icon(c))) tier = "<- table";
+    else if ((icon = builtin_by_code(c))) tier = "<- builtin";
+    trace(tier, c);
+    return icon;
 }
 
 void set_icon_provider(IconProvider fn) { g_provider = fn; }
+
+void set_icon_trace(IconTrace fn) { g_icon_trace = fn; }
 
 }  // namespace m2
