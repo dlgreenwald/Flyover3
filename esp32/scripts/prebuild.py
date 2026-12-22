@@ -50,5 +50,11 @@ def main():
             shutil.copy2(src, d)
             print("copied %s" % name)
 
+    # 4. the framework patch USE_ESP_IDF_LOG needs (scripts/patch_esp_log.py)
+    subprocess.run([sys.executable,
+                    os.path.join(MATRIX3, "esp32", "scripts",
+                                 "patch_esp_log.py")],
+                   env=clean_env(), check=True)
+
 
 main()

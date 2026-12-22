@@ -202,12 +202,14 @@ void pump_once() {
     tl_log_rec r;
     uint16_t seq;
     if (!log_ring().next_for_uart(&seq, &r)) return;
-    // "[esp] L (ts) tag: msg\n" — Serial writes go to UART0 directly
-    // and do NOT re-enter the vprintf hook.
+    // Arduino-core line shape "[ts][L][tag] msg\r\n" — the M4 relay's
+    // uart_emit parses this shape (and trims ".cpp:NNN" tags, a no-op
+    // for our IDF-style tags). Serial writes go to UART0 directly and
+    // do NOT re-enter the vprintf hook.
     static const char kLevels[] = "EWIDV";
     char line[TL_LOG_TAG_MAX + TL_LOG_MSG_MAX + 32];
-    int n = snprintf(line, sizeof(line), "[esp] %c (%lu) %.*s: %.*s\n",
-                     kLevels[r.level % 5], (unsigned long)r.ts_ms,
+    int n = snprintf(line, sizeof(line), "[%lu][%c][%.*s] %.*s\r\n",
+                     (unsigned long)r.ts_ms, kLevels[r.level % 5],
                      (int)r.tag_len, r.tag, (int)r.msg_len, r.msg);
     if (n > 0) {
         Serial.write((const uint8_t*)line, (size_t)n);

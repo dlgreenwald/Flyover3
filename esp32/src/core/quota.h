@@ -50,7 +50,6 @@ public:
     long day() const { return day_; }
     long used() const { return used_; }
     void set_used(long used) { used_ = used; }   // NVS restore
-    void set_budget(int b) { budget_ = b; }      // 0 = AUTO
     void set_budget(int b) {                    // 0 = AUTO (cfg apply path)
         auto_ = b < 1;
         budget_ = auto_ ? 500 : b;              // pre-headers default

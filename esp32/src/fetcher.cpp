@@ -4,6 +4,9 @@
 // traffic"), the throttle shapes, the quota pacer, radius widening,
 // and the branch-and-bound picker — now free-running in a real task
 // instead of matrix2's sliced cooperative poller.
+// TAG before any Arduino include: the IDF-style log_x path (USE_ESP_
+// IDF_LOG) resolves it as a macro in this TU.
+#define TAG "fetch"
 #include "fetcher.h"
 
 #include <cmath>
@@ -39,8 +42,6 @@
 namespace dev {
 
 using namespace m3;
-
-static const char* TAG = "fetch";
 
 // ---- module state ----------------------------------------------------------
 

@@ -4,6 +4,9 @@
 //   link    (core 1, prio 23)  SPI slave — peripheral only
 //   fetch   (core 0, prio 8)   WiFi/TLS/HTTP pipeline, snapshot producer
 //   log_pump(core 0, prio 2)    ring -> UART0
+// TAG before any Arduino include: the IDF-style log_x path
+// (USE_ESP_IDF_LOG) resolves it as a macro in this TU.
+#define TAG "esp"
 #include <Arduino.h>
 
 #include "esp_log.h"
@@ -82,7 +85,7 @@ void setup() {
     dev::start_log_pump();
 
     const dev::ImageInfo& info = dev::image_info();
-    ESP_LOGI("esp", "adsb-tracker %s (%lu) proto %u.%lu", info.fw_semver,
+    ESP_LOGI(TAG, "adsb-tracker %s (%lu) proto %u.%lu", info.fw_semver,
              (unsigned long)info.build_id, info.proto_major,
              (unsigned long)info.proto_minor);
 }
