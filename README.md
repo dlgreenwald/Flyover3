@@ -1,5 +1,7 @@
 # Flyover3 — MatrixPortal M4 ADS-B Tracker
 
+![Demo]](img/Flyover3.gif)
+
 A flyover aircraft tracker for the Adafruit **MatrixPortal M4** driving a
 64×32 RGB HUB75 panel. Two firmware images, one board: the **M4** renders the
 display and owns settings/USB; the onboard **ESP32** owns the network —
