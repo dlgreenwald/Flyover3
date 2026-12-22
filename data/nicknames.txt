@@ -1,0 +1,206 @@
+A139: Agusta AW.139
+A169: Agusta AW-169
+A400: Airbus Atlas
+AA1: Grumman Yankee
+AA5: Grumman Tiger
+AC11: Rockwell Commandr
+AC90: Rockwell Commandr
+AEST: Piper Aerostar
+AN26: Antonov An-26
+AP32: Aeroprak Vixxen
+AS50: Airbus Squirrel
+AS55: Airbus Twin Squirrel
+AS65: Airbus Dauphin
+AT43: ATR 42
+AT73: ATR 72
+AT76: ATR 72
+AT8T: Air Tractor AT-802
+B06: Bell JetRanger
+B212: Bell Huey
+B412: Bell Huey
+B429: Bell 429
+B505: Bell 505
+B789: Boeing Dreamlinr
+BDOG: B.125 Bulldog
+BE95: Beech Travel Air
+BL17: Bellanca Super Viking
+BLCF: Boeing Dreamlifter
+C130: C-130 Hercules
+C17: C-17 Globemaster
+C175: Cessna Skylark
+C177: Cessna Cardinal
+C180: Cessna Skywagon
+C182: Cessna Skylane
+C210: Cessna Centurion
+C212: CASA Aviocar
+C240: Cessna Corvalis
+C25A: Cessna CJ2
+C25B: Cessna CJ3
+C25C: Cessna CJ4
+C25M: Cessna M2
+C303: Cessna Crusader
+C30J: Lockheed Super Hercules
+C414: Cessna Chancellor
+C421: Cessna Golden Eagle
+C510: Cessna Mustang
+C525: Cessna CJ1
+C56X: Cessna Excel
+C5M: Super Galaxy
+C680: Cessna Sovereign
+C68A: Cessna Latitude
+C700: Cessna Longitude
+C750: Cessna Citation X
+C82R: Cessna Skylane
+C82S: Cessna Skylane
+CL30: BBD Challeng
+CL35: BBD Challeng
+CL60: BBD Challeng
+CL61: BBD Challeng
+CL64: BBD Challeng
+CL65: BBD Challeng
+CL85: BBD Challeng
+CLON: AutoGyro Cavalon
+CN35: CASA CN-235
+COUR: Helio Courier
+CRJ2: BBR Challeng
+CRJ7: BBR Regional Jet
+CRJ9: BBR Challeng
+CRUZ: Sport Cruiser
+DA40: Diamond Star
+DA42: Diamond Twin Star
+DA50: Diamond DA-50
+DA62: Diamond DA-62
+DC3T: BT-67 Turbo 67
+DC91: Douglas DC-9
+DC93: Douglas DC-9
+DH8C: De Hav Dash-8
+DH8D: De Hav Dash-8
+DHC2: De Hav Beaver
+DHC6: De Hav Twin Otter
+DV20: Diamond Eclipse
+E135: Embraer ERJ-135
+E145: Embraer ERJ-145
+E2: Grumman Hawkeye
+E295: Embraer E195
+E300: Extra 300
+E3TF: E-3 Sentry
+E4: E-4B Nightwatch
+E45X: Embraer ERJ-145
+E50P: Embraer Phenom
+E545: Embraer Legacy
+E550: Embraer Legacy
+E55P: Embraer Phenom
+E75L: Embraer 175
+E75S: Embraer 175
+EAGL: Aviat Eagle
+EC30: Airbus EC-130
+EC35: Airbus EC-135
+EC45: Airbus EC-145
+EVOP: Lancair Evolution
+F2EX: Dassault Falcon 2000
+F2LX: Dassault Falcon 2000
+F2TH: Dassault Falcon 2000
+F5: F-5 Tiger
+F5EX: Dassault Falcon 50
+F900: Dassault Falcon 900
+F9EX: Dassault Falcon 900
+F9LX: Dassault Falcon 900
+FA10: Dassault Falcon 10
+FA20: Dassault Falcon 20
+FA50: Dassault Falcon 50
+FA6X: Dassault Falcon 6X
+FA7X: Dassault Falcon 7X
+FA8X: Dassault Falcon 8X
+G150: G-150
+G200: Gulfstream G200
+G280: G-280
+G450: G-450
+G550: G-550
+G650: G-650
+GA4C: G-400
+GA5C: G-500
+GA6C: G-600
+GA7: G-700
+GA7C: G-700
+GALX: IAI Galaxy
+GC1: Globe Swift
+GL5T: BBD Global 5000
+GL6T: BBD Global 6000
+GL7T: BBD Global 7000
+GLEX: BBD Sentinel
+GLF3: G-III
+GLF4: G-IV
+GLF5: G-V
+H25B: Hawker 800
+H46: CH-46 Sea Knight
+H47: CH-47 Chinook
+H53S: CH-53 Super Stallion
+H60: Black Hawk
+H64: AH-64 Apache
+H900: Hawker 900
+HA4T: Hawker 4000
+HROC: Harmon Rocket
+HUNT: Hawker Hunter
+J3: Piper Cub
+KC46: KC-46 Pegasus
+KFIR: IAI Kfir
+KODI: Quest Kodiak
+LJ31: Learjet 31
+LJ35: Learjet 35
+LJ55: Learjet 55
+M20P: Mooney M-20
+M20T: Mooney M-20T
+M600: Piper M600
+M7: Maule Orion
+M700: Piper M700
+MU2: Mitsubishi MU-2
+P06T: Tecnam P-2006T
+P180: Piaggio Avanti
+P208: Tecnam P-2008
+P210: Cessna Centurion
+P212: Tecnam Traveller
+P28A: Piper Cherokee
+P28B: Piper Dakota
+P28R: Piper Arrow
+P28T: Piper Arrow
+P32R: Piper Lance
+P46T: Piper Meridian
+P8: P-8 Poseidon
+PA11: Piper Cub
+PA18: Piper Super Cub
+PA22: Piper Tri-Pacer
+PA24: Piper Comanche
+PA25: Piper Pawnee
+PA27: Piper Aztec
+PA30: Piper Twin Comanche
+PA31: Piper Navajo
+PA32: Piper Saratoga
+PA34: Piper Seneca
+PA44: Piper Seminole
+PA46: Piper Malibu
+PAY2: Piper Cheyenne
+PAY3: Piper Cheyenne
+PAY4: Piper Cheyenne
+PC12: Pilatus PC-12
+PC24: Pilatus PC-24
+PC6T: Pilatus Porter
+R22: Robinson R22
+R44: Robinson R44
+R66: Robinson R66
+S22T: Cirrus SR22
+S76: Sikorsky S-76
+SF50: Cirrus Vision Jet
+SIRA: Tecnam Sierra
+SR20: Cirrus SR20
+SR22: Cirrus SR22
+SW4: Swearingen Metro
+T18: Thorp T-18
+T210: Cessna Centurion
+T34P: T-34 Mentor
+T34T: T-34 Mentor
+T38: T-38 Talon
+T6: T-6 Harvard
+TAMP: Socata Tampico
+TB20: Socata Trinidad
+TBM7: Socata TBM-700
+TBM8: Socata TBM-850
